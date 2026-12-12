@@ -13,12 +13,16 @@ mais novo.
 Depois de instalar, abra o aplicativo: a tela dele explica como ativar o teclado e o
 serviço de acessibilidade, e descreve todos os gestos.
 
-## O teclado nunca envia nada
+## Enviar
 
-O teclado só digita letras, algarismos, pontuação, espaço e apagar. Ele não tem tecla
-de enviar nem de confirmar, para que nenhuma mensagem saia por engano; em campo de
-uma linha, a quebra de linha vira espaço. A compilação falha se algum trecho do código
-tentar enviar.
+O teclado envia por um gesto próprio: deslizar dois dedos juntos para cima, duas vezes
+depressa. O gesto usa a ação que o próprio campo oferece (enviar, ir, pesquisar ou
+concluir) e não faz nada em campos que não têm essa ação.
+
+Nenhuma tecla envia. As teclas digitam só letras, algarismos, pontuação, espaço e
+apagar; a quebra de linha nunca envia, e em campo de uma linha vira espaço. Todo o
+envio fica num único arquivo, `Envio.java`, e a compilação falha se outro arquivo do
+código tentar enviar.
 
 ## Pastas
 
