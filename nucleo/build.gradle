@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// O núcleo em Java puro: tradutor da Grafia Braille, ortografia do Dosvox,
+// dicionário binário, conversão para o Latin-1 e o texto na memória.
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    // Só nos testes: no Android a classe de combinação vem do próprio sistema.
+    testImplementation 'com.ibm.icu:icu4j:77.1'
+}
+
+test {
+    // Os testes da ortografia leem os arquivos diciona originais.
+    systemProperty 'dicionario', rootProject.file('dicionario').absolutePath
+    jvmArgs '-Dfile.encoding=UTF-8'
+}

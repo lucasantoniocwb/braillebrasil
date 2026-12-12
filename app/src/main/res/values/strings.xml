@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="app_name">BrailleBrasil</string>
+    <string name="nome_teclado">BrailleBrasil</string>
+    <string name="nome_servico">BrailleBrasil: tela inteira e toques</string>
+    <string name="descricao_servico">Enquanto o teclado BrailleBrasil está aberto, cobre a tela inteira com uma camada preta que recebe todos os toques e os passa direto ao teclado, sem a exploração por toque do leitor de tela. Também lê e grava o texto do campo em foco quando o campo não conversa direito com o teclado. Não guarda nem envia nada.</string>
+    <string name="subtipo">Português (Brasil)</string>
+</resources>

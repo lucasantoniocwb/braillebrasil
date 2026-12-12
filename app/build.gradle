@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+plugins {
+    id 'com.android.application'
+}
+
+evaluationDependsOn(':nucleo')
+
+def chave = new Properties()
+def arquivoChave = rootProject.file('chaves/chave.properties')
+if (arquivoChave.isFile()) {
+    arquivoChave.withInputStream { chave.load(it) }
+}
+
+android {
+    namespace 'br.braillebrasil.teclado'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.lucasantoniocwb.braillebrasil'
+        // Feito para o Android 16 e posteriores (o alvo é o Android 17).
+        minSdk 36
+        targetSdk 36
+        versionCode 6
+        versionName '1.5'
+    }
+
+    signingConfigs {
+        release {
+            if (chave.getProperty('arquivo') != null) {
+                storeFile rootProject.file('chaves/' + chave.getProperty('arquivo'))
+                storePassword chave.getProperty('senha')
+                keyAlias chave.getProperty('apelido')
+                keyPassword chave.getProperty('senhaDaChave')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (chave.getProperty('arquivo') != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            applicationIdSuffix '.teste'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            // O dicionário binário gerado na compilação.
+            assets.srcDirs += ["$buildDir/gerado/assets"]
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation project(':nucleo')
+}
+
+// Gera o dicionário binário a partir dos arquivos diciona originais e confere,
+// relendo-o, que tem exatamente os mesmos dados. Qualquer diferença falha a
+// compilação. Os arquivos originais ficam intactos em dicionario/.
+def pastaDicionario = rootProject.file('dicionario')
+def binario = file("$buildDir/gerado/assets/dicionario.bin")
+tasks.register('gerarDicionario', JavaExec) {
+    dependsOn ':nucleo:classes'
+    classpath = project(':nucleo').sourceSets.main.runtimeClasspath
+    mainClass = 'br.braillebrasil.nucleo.Conversor'
+    args pastaDicionario.absolutePath, binario.absolutePath
+    inputs.dir(pastaDicionario)
+    inputs.files(project(':nucleo').sourceSets.main.runtimeClasspath)
+    outputs.file(binario)
+}
+
+// O teclado só envia pelo gesto de enviar, e só pela classe Envio. A
+// compilação recusa qualquer outro arquivo que cite a ação de enviar, e
+// recusa em TODOS os arquivos, inclusive no Envio, as teclas que enviam ou
+// confirmam.
+tasks.register('verificarQueNuncaEnvia') {
+    def fontes = fileTree('src/main/java') { include '**/*.java' }
+    inputs.files(fontes)
+    doLast {
+        def proibidos = ['performEditorAction', 'sendKeyChar', 'sendDefaultEditorAction',
+                         'sendDownUpKeyEvents', 'IME_ACTION_', 'KEYCODE_ENTER',
+                         'KEYCODE_NUMPAD_ENTER', 'KEYCODE_DPAD_CENTER', 'KEYCODE_TAB',
+                         'performContextMenuAction', 'commitCorrection', 'commitCompletion']
+        // Só o Envio.java pode citar a ação do campo.
+        def soNoEnvio = ['performEditorAction', 'IME_ACTION_']
+        def achados = []
+        fontes.each { f ->
+            f.eachLine('UTF-8') { linha, n ->
+                proibidos.each { p ->
+                    if (linha.contains(p) && !(f.name == 'Envio.java' && soNoEnvio.contains(p))) {
+                        achados << "${f.name}:${n}: ${p}"
+                    }
+                }
+            }
+        }
+        if (!achados.isEmpty()) {
+            throw new GradleException('Código de envio proibido no teclado:\n' + achados.join('\n'))
+        }
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn 'gerarDicionario', 'verificarQueNuncaEnvia'
+}

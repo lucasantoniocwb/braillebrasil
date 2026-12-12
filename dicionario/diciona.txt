@@ -1,0 +1,158 @@
+Verificador ortográfico para o edivox
+
+ Um trabalho iniciado pelos saudosos Glauco Férius Constantino de Oliveira e Paulo Felicíssimo Ferreira
+ e continuado por Lucas Antonio, Glenda Ulhôa e Neiva Kimera
+
+Introdução
+
+Com o intuito de melhorar a qualidade da redação dos usuários,
+diminuindo os erros de português, foi introduzido, em 2004, na versão
+3.1 do Dosvox, um poderoso verificador ortográfico.
+
+Apesar de ser uma implementação relativamente simples, ela se baseia
+numa estrutura de informações muito extensa, que pretende conter quase
+todas as palavras da língua portuguesa, com suas inúmeras variantes.
+
+Manter tal banco de dados é um trabalho sem fim pois a língua portuguesa
+continuamente vai sendo ampliada. Entretanto, mesmo que este dicionário
+não seja absolutamente completo, se contiver à maior parte das palavras
+listadas no Vocabulário ortográfico da língua portuguesa (VOLP), sua
+utilidade será muito grande.
+
+O presente documento visa explicar como esta estrutura funciona e como é
+possível introduzir nela novas palavras, ou corrigir palavras com
+detecção errônea.
+
+Ideia geral do método
+
+A ideia geral é a existência de um procedimento que dada uma palavra,
+busca numa lista se ela existe ou não. Não há, neste verificador,
+nenhuma checagem sintática, semântica ou de contexto. Apenas as
+palavras, isoladamente, são verificadas.
+
+O maior desafio deste dicionário é que, em português, esta lista é
+absurdamente grande, pois a língua portuguesa tem muitas variações.
+
+Por exemplo: uma palavra como "lindo" tem variantes tais como: "lindos",
+"linda", "lindas", "lindamente", "lindíssimo", etc.
+
+Verbos são outro bom exemplo, e a língua portuguesa faz forte uso de
+conjugações com muitas possibilidades.
+
+Para diminuir o tamanho do dicionário, e consequentemente o espaço
+utilizado para busca, o dicionário do Dosvox armazena duas informações
+para cada palavra: seu radical (pense nisso como sendo a parte inicial
+da palavra) e sua lista de sufixos válidos. Para diminuir ainda mais,
+como a língua tem uma estrutura bastante homogênea para sufixos (mas não
+totalmente homogênea), os sufixos são agrupados em classes.
+
+Por exemplo, a mesma palavra "lindo".
+
+Ela pode ser registrada com o radical "lind" e com as seguintes classes
+de sufixos.
+
+lind oaosas inhos amente
+
+Definição das classes
+
+ [oaosas]
+ o
+ a
+ os
+ as
+
+ inhos]
+ inho
+ inha
+ inhos
+ inhas
+
+ [amente]
+ amente
+
+Então a palavra lindo tem as seguintes variantes:
+
+ lindo
+ linda
+ lindos
+ lindas
+ lindinho
+ lindinha
+ lindinhos
+ lindinhas
+ lindamente
+
+Nota: usa-se a convenção de um sinal de igual (=) para indicar a
+possibilidade do uso do radical sem sufixo.
+
+Exceções:
+
+a) nomes próprios, siglas e abreviaturas
+
+Nomes próprios, siglas e abreviaturas devem ser escritos usando
+maiúsculas no seu início, ou em partes da palavra. Então esses nomes
+devem ser registrados em separado, com sua grafia de maiúsculas correta.
+
+b) radicais defectivos
+
+Por razões de operacionalização, às vezes é conveniente registrar uma
+palavra com uma certa classe de variantes e depois dizer que uma
+variante específica não existe. Um exemplo é o verbo "colorir". Pode-se
+dizer que:
+
+color v3
+
+indicando que a palavra faz uso de radicais de verbo da terceira
+conjugação, que apenas não existe "coloro" (primeira pessoa do presente
+do indicativo).
+
+Então essa palavra "coloro" pode ser colocada como uma exceção.
+
+Sugestões
+
+Quando o verificador acusa uma palavra como errada, é possível apontar a
+grafia correta na maioria dos casos, a partir do atalho CTRL+W.
+
+Para deduzir a grafia, o sistema utiliza o banco de dados presente no
+arquivo "diciona.sug", que tem a seguinte estrutura:
+
+ trechoerrado=trechocorreto (em cada linha)
+
+POr exemplo:
+
+ SS=Ç
+ ss=ç
+
+NOta: as maiúsculas e minúsculas são sempre levadas em conta ao gerar as
+sugestões.
+
+Arquivos utilizados
+
+Essa estrutura de informações é armazenada em cinco arquivos, todos
+localizados no diretório \winvox:
+
+diciona.dic: o dicionário de radicais com suas listas de sufixos
+
+diciona.suf: a definição de cada lista de sufixos
+
+diciona.nom: a lista de nomes próprios e abreviaturas
+
+diciona.exc: a lista de exceções
+
+diciona.sug: a base para as sugestões de grafia
+
+Os arquivos dic, nom e exc devem, necessariamente, ser mantidos em ordem
+alfabética, a fim de aumentar o desempenho do sistema.
+
+Por outro lado, os arquivos sug e suf devem seguir sua própria ordem,
+pois caso contrário seu funcionamento será afetado.
+
+Técnica de busca
+
+A técnica usada para a busca de uma palavra no dicionário consiste em
+tomá-la e buscar o maior radical possível para a palavra, e depois
+adicionar cada sufixo deste para tentar chegar à palavra. Caso não seja
+encontrado o radical, ou caso os sufixos deste não sejam encontrados,
+tenta-se repetidamente usar radicais com cada vez menos letras até
+encontrar a palavra ou o radical ser nulo, caso em que a palavra não
+será encontrada.

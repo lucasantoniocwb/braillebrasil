@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Ferramenta de acessibilidade: põe a camada do teclado sobre a tela,
+     faz os toques nela passarem direto e lê e grava o campo em foco. Não
+     assina eventos. Pede o volume de acessibilidade, para a voz do teclado
+     ficar nele mesmo com o leitor de tela suspenso. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows|flagEnableAccessibilityVolume"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/descricao_servico"
+    android:isAccessibilityTool="true"
+    android:settingsActivity="br.braillebrasil.teclado.MainActivity" />
